@@ -5,6 +5,7 @@ Match Word lets you drag technical terms onto a screenshot of a landing page. Ea
 ## Pages
 
 - **[Components](Components)**: every atom, molecule, organism, template and page, with props, CSS classes, tokens and accessibility notes.
+- **[Modules](Modules)**: core helpers, models, views, controllers, the entry point and the data files (the MVC side).
 - **[Design Tokens](Design-Tokens)**: all CSS custom properties, their values, where they are used, and the rules for using them.
 
 ## Quick links
@@ -16,4 +17,4 @@ Match Word lets you drag technical terms onto a screenshot of a landing page. Ea
 
 ## Keeping the wiki in sync
 
-The wiki is a separate Git repository (`match-word.wiki.git`). When you add or change a component or a token, update the matching wiki page in the same piece of work.
+The wiki is a separate Git repository (`match-word.wiki.git`). **The wiki is the source of truth.** Every component, module, token and data file must be documented here. Update the matching page in the same piece of work as the code change. The workflow rules are in [`CLAUDE.md`](https://github.com/bo-nicolaisen/match-word/blob/main/CLAUDE.md).
