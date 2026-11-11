@@ -52,7 +52,7 @@ Naming pattern: `--{category}-{role}[-{variant}]`, for example `--color-brand-ho
 | Token | Value | Used in |
 |---|---|---|
 | `--color-focus` | `#2563eb` | Global `:focus-visible` outline |
-| `--color-danger` | `#dc2626` | `.a-sticker__remove:hover`, `.o-sidebar__error` |
+| `--color-danger` | `#dc2626` | `.a-sticker__remove:hover`, `.o-sidebar__error`, `.o-toolbar__notice` |
 | `--color-drop-target` | `rgba(79, 70, 229, 0.12)` | `.o-stage--drop-active`, the stage tint while dragging over it |
 
 ---
@@ -63,14 +63,14 @@ Naming pattern: `--{category}-{role}[-{variant}]`, for example `--color-brand-ho
 |---|---|---|
 | `--font-family-base` | `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | `body` |
 | `--font-family-mono` | `ui-monospace, "Cascadia Code", Consolas, monospace` | Term text: `.a-chip`, `.a-sticker`, `kbd` |
-| `--font-size-xs` | `0.75rem` (12px) | `.m-field__label`, `.m-term-item__tip`, `kbd` |
+| `--font-size-xs` | `0.75rem` (12px) | `.m-field__label`, `.m-term-item__tip`, `.o-toolbar__notice`, `kbd` |
 | `--font-size-sm` | `0.875rem` (14px) | `.a-button`, `.a-chip`, `.a-select`, `.a-sticker`, sidebar hint/error |
 | `--font-size-md` | `1rem` (16px) | `body` |
 | `--font-size-lg` | `1.25rem` (20px) | `.o-toolbar__title`, `.o-sidebar__title`, `.m-paste-zone__title` |
 | `--font-size-xl` | `1.5rem` (24px) | Reserved for larger headings (unused) |
 | `--font-weight-regular` | `400` | Reserved (default weight) |
 | `--font-weight-bold` | `600` | `.a-button`, `.a-sticker`, `.m-field__label`, `.m-paste-zone__title` |
-| `--line-height-tight` | `1.2` | `.a-sticker` |
+| `--line-height-tight` | `1.2` | `.a-sticker`, `.o-toolbar__notice` |
 | `--line-height-base` | `1.5` | `body` |
 
 ---

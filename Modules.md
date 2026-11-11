@@ -131,9 +131,18 @@ Each view gets a **slot** element from the page, the models it reads, and a hand
 Handlers used: `onSubjectChange`, `onTermDragStart`, `onTermActivate`.
 
 ## ToolbarView
-**File:** [`app/views/ToolbarView.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/app/views/ToolbarView.js) · **Slot:** `toolbar` · **Renders:** `Toolbar` · **Listens to:** `ScreenshotModel`, `StickerModel` (for the sticker count)
+**File:** [`app/views/ToolbarView.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/app/views/ToolbarView.js) · **Slot:** `toolbar` · **Renders:** `Toolbar` · **Listens to:** `ScreenshotModel` (the image, and whether it was pasted), `StickerModel` (for the sticker count)
 
-Handlers used: `onImageChange`, `onClearStickers`.
+Also holds two pieces of temporary UI state that don't belong in a model:
+
+| Method / getter | Description |
+|---|---|
+| `render()` | Re-renders the toolbar |
+| `setCopyState(state)` | `'idle' \| 'copying' \| 'copied' \| 'downloaded' \| 'error'`. Result states go back to `'idle'` after 2 s. |
+| `copyState` | getter. The current copy state, used by `AppController` to ignore double clicks. |
+| `showNotice(message)` | Shows a message in `.o-toolbar__notice` for 5 s |
+
+Handlers used: `onImageChange`, `onPasteImage`, `onCopySnapshot`, `onClearStickers`.
 
 ## StageView
 **File:** [`app/views/StageView.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/app/views/StageView.js) · **Slot:** `stage` · **Renders:** `Stage` and `Sticker` atoms · **Listens to:** `ScreenshotModel`, `StickerModel`
@@ -147,8 +156,19 @@ Renders in two parts so the image isn't replaced and the scroll position is kept
 | `canvas` | getter. `.o-stage__canvas`; sticker percentages are relative to this element. |
 | `scroller` | getter. `.o-stage`, the scroll container. |
 | `setDropActive(bool)` | Turns the `.o-stage--drop-active` highlight on or off |
+| `snapshot()` | `Promise<Blob>`. A PNG of the image with its stickers, made by [`renderSnapshot`](#snapshot). Rejects if no image is loaded. |
 
 Handlers used: `onDragOver`, `onDragLeave`, `onDrop`, `onStickerPointerDown`, `onStickerKeyDown`, `onStickerRemove`.
+
+## snapshot
+**File:** [`app/views/snapshot.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/app/views/snapshot.js) · **Export:** `renderSnapshot(canvasEl): Promise<Blob>` · **Used by:** `StageView.snapshot()`
+
+Draws the screenshot and its stickers onto an off-screen `<canvas>` and returns a PNG.
+
+- **Resolution:** the image's natural size (scale = `naturalWidth / displayed width`), capped at 16,000 px per side. Stickers are scaled by the same factor, so the PNG looks exactly like the screen.
+- **Matches the screen:** each sticker's position, size, background, border, radius, font, color and `box-shadow` are read from the rendered DOM (`getBoundingClientRect`, `getComputedStyle`). Restyling stickers in CSS or changing tokens changes the snapshot automatically. Never hard-code sticker styles here.
+- The sticker's invisible remove button is left out of the drawn box.
+- Same-origin images and `blob:` URLs are safe to draw. An image from another origin without CORS would make `toBlob` fail.
 
 ---
 
@@ -160,10 +180,22 @@ Handlers used: `onDragOver`, `onDragLeave`, `onDrop`, `onStickerPointerDown`, `o
 `new AppController(root).init()`:
 1. Creates `models = { terms, screenshot, stickers }`.
 2. Creates a `DragController` and an `AppView`, passing handlers from both.
-3. Listens for `paste` on `document`. A pasted image clears the stickers and calls `screenshot.setFromBlob`.
+3. Listens for `paste` (Ctrl+V) on `document`. A pasted image clears the stickers and calls `screenshot.setFromBlob`.
 4. Loads `terms.json` and `screenshots.json` in parallel. If the terms fail to load, the sidebar shows an error (with a hint when the page is opened as a file).
 
-Handlers it defines: `onSubjectChange`, `onImageChange` (clears the stickers, then calls `setFromAsset`), `onClearStickers`.
+Handlers it defines:
+
+| Handler | Behavior |
+|---|---|
+| `onSubjectChange(id)` | `terms.setSubject(id)` |
+| `onImageChange(src)` | Clears the stickers, then calls `screenshot.setFromAsset(src)` |
+| `onClearStickers()` | `stickers.clear()` |
+| `onPasteImage()` | "Paste image from clipboard" in the picker. Reads the clipboard with `navigator.clipboard.read()` (the browser may ask for permission) and loads the first image like Ctrl+V does. If there is no image, or reading is unsupported or blocked, it shows a notice via `toolbar.showNotice` telling the user to take a screenshot or press Ctrl+V. |
+| `onCopySnapshot()` | Copies `stage.snapshot()` to the clipboard as `image/png` with `navigator.clipboard.write([new ClipboardItem(...)])`, so students can paste it into a document. Shows progress with `toolbar.setCopyState`. If clipboard writing fails (unsupported, not a secure context, permission denied), it **downloads** `match-word.png` instead (state `'downloaded'`). |
+
+> The PNG is passed to `ClipboardItem` as a **promise**, created synchronously in the click handler. Safari only allows clipboard writes that start inside the user gesture, so don't `await` before calling `clipboard.write`.
+
+> The Clipboard API needs a secure context: `https` or `localhost` (Live Server is fine).
 
 > Stickers are always cleared **before** the image changes, so old stickers never flash on the new image.
 

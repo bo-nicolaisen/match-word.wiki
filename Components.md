@@ -48,7 +48,7 @@ Small inline SVG icon that uses the current text color (`stroke: currentColor`).
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `name` | `'close' \| 'paste' \| 'image' \| 'trash'` | yes | – | Which icon to draw |
+| `name` | `'close' \| 'paste' \| 'image' \| 'trash' \| 'copy' \| 'check'` | yes | – | Which icon to draw |
 | `className` | `string` | no | `''` | Extra class, e.g. for sizing |
 
 **Classes:** `.a-icon` (sized at `1.1em`, so it scales with the surrounding font size)
@@ -69,6 +69,7 @@ Icon({ name: 'trash' })
 | `icon` | `Element` | no | – | An `Icon` placed before the label |
 | `ariaLabel` | `string` | for `icon` | – | Accessible name when there is no visible label |
 | `disabled` | `boolean` | no | `false` | Disables the button |
+| `id` | `string` | no | – | Element id; lets a view put keyboard focus back on the button after re-rendering |
 | `onClick` | `(e: MouseEvent) => void` | no | – | Click handler |
 
 **Classes:** `.a-button`, `.a-button--primary`, `.a-button--ghost`, `.a-button--icon`, `.a-button__label`, state `:disabled`
@@ -196,15 +197,24 @@ A `WordChip` with its explanation, shown as a tooltip on hover or keyboard focus
 **Accessibility:** the tooltip has `role="tooltip"` and is linked to the chip with `aria-describedby`.
 
 ## ImagePicker
-A label, icon and `Select` listing the bundled screenshots from `screenshots.json`.
+A label ("Image"), icon and `Select` for choosing the background image. The options are:
+
+1. `— choose an image —` (no image)
+2. `📋 Paste image from clipboard…`: calls `onPaste`. The select immediately switches back to the current image and only changes once the paste succeeds.
+3. `Pasted image`: only present, and selected, while a pasted or dropped image is shown
+4. One option per bundled example in `screenshots.json`
 
 **File:** [`molecules/ImagePicker.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/components/molecules/ImagePicker.js) · **Built from:** `Select`, `Icon` · **Returns:** `HTMLDivElement`
 
 | Prop | Type | Required | Description |
 |---|---|---|---|
 | `images` | `{ title, src }[]` | yes | Manifest entries |
-| `value` | `string \| null` | yes | src of the selected asset; `null` while a pasted image is shown |
-| `onChange` | `(src: string) => void` | yes | `''` means "no image" |
+| `value` | `string \| null` | yes | src of the selected asset; `null` when there is no image or a pasted image is shown |
+| `isPasted` | `boolean` | no | Default `false`. A pasted or dropped image is shown, so the "Pasted image" option is added and selected. |
+| `onChange` | `(src: string) => void` | yes | An example was chosen. `''` means "no image". |
+| `onPaste` | `() => void` | yes | "Paste image from clipboard" was chosen |
+
+Internal option values `__paste__` and `__pasted__` are never passed to `onChange`.
 
 **Classes:** `.m-field`, `.m-field--inline`, `.m-field__label`
 **Tokens:** same as SubjectPicker, plus `--space-2`
@@ -244,7 +254,7 @@ The left panel: title, subject picker, hint and the list of draggable terms. If 
 **Tokens:** `--space-2`, `--space-4`, `--font-size-lg`, `--font-size-sm`, `--color-text-muted`, `--color-danger`
 
 ## Toolbar
-The top bar: app title, example image picker and the "Clear stickers" button, which shows the sticker count.
+The top bar: app title, image picker, a status notice, the **Copy image** button and the **Clear stickers** button (with the sticker count).
 
 **File:** [`organisms/Toolbar.js`](https://github.com/bo-nicolaisen/match-word/blob/main/assets/js/components/organisms/Toolbar.js) · **Built from:** `ImagePicker`, `Button`, `Icon` · **Returns:** `HTMLDivElement`
 
@@ -253,11 +263,18 @@ The top bar: app title, example image picker and the "Clear stickers" button, wh
 | `images` | `{ title, src }[]` | yes | Manifest |
 | `value` | `string \| null` | yes | Selected asset |
 | `stickerCount` | `number` | yes | Disables the clear button at 0 |
+| `hasImage` | `boolean` | yes | Disables the copy button when there is no image |
+| `isPasted` | `boolean` | no | Passed to `ImagePicker` |
+| `copyState` | `'idle' \| 'copying' \| 'copied' \| 'downloaded' \| 'error'` | no | Default `'idle'`. Sets the copy button's label and icon: "Copy image", "Copying…", "Copied!", "Downloaded", "Copy failed". |
+| `notice` | `string` | no | Short status message, e.g. why a paste failed |
 | `onImageChange` | `(src) => void` | yes | |
+| `onPasteImage` | `() => void` | yes | "Paste image from clipboard" chosen in the picker |
+| `onCopySnapshot` | `() => void` | yes | Copy button clicked |
 | `onClearStickers` | `() => void` | yes | |
 
-**Classes:** `.o-toolbar`, `.o-toolbar__title`, `.o-toolbar__spacer`
-**Tokens:** `--space-4`, `--font-size-lg`, `--color-brand`
+**Classes:** `.o-toolbar`, `.o-toolbar__title`, `.o-toolbar__notice` (`flex: 1`; also acts as the spacer that pushes the buttons to the right). The title and buttons never wrap or shrink.
+**Tokens:** `--space-4`, `--font-size-lg`, `--font-size-xs`, `--line-height-tight`, `--color-brand`, `--color-danger`
+**Accessibility:** the notice has `role="status"`. The copy button has `id="copy-snapshot"` and is not disabled while copying, so keyboard focus stays on it.
 
 ## Stage
 The scrollable area with the screenshot and a sticker layer on top. With no `src`, it shows `PasteZone`.
